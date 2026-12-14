@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello, World! — Interactive</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 4vw;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a2a6c);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: 0;
+            opacity: 0.7;
+            transition: transform 0.3s ease-out;
+        }
+
+        .orb-1 {
+            width: clamp(180px, 35vw, 350px);
+            height: clamp(180px, 35vw, 350px);
+            background: #ff007f;
+            top: 10%;
+            left: 15%;
+        }
+
+        .orb-2 {
+            width: clamp(200px, 40vw, 400px);
+            height: clamp(200px, 40vw, 400px);
+            background: #00d2ff;
+            bottom: 10%;
+            right: 15%;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            width: min(90vw, 520px);
+            padding: clamp(28px, 6vw, 48px);
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            font-size: clamp(11px, 2.5vw, 13px);
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: rgba(0, 210, 255, 0.2);
+            border: 1px solid rgba(0, 210, 255, 0.5);
+            border-radius: 50px;
+            color: #7ee8fa;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 8vw, 56px);
+            font-weight: 800;
+            margin-bottom: 32px;
+            background: linear-gradient(90deg, #ffffff, #7ee8fa, #eec0c6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            min-height: 1.2em;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #7ee8fa;
+            animation: blink 0.8s infinite;
+            -webkit-text-fill-color: initial;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: clamp(14px, 3.2vw, 16px);
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 210, 255, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(0, 210, 255, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+
+    <div class="card" id="card">
+        <div class="badge">Web Design • Task #1</div>
+        <h1><span id="typed-text"></span><span class="cursor">&nbsp;</span></h1>
+        
+        <div class="buttons">
+            <button class="btn-primary" onclick="changeLanguage()">Сменить язык 🌍</button>
+            <button class="btn-secondary" onclick="changeTheme()">Сменить цвет 🎨</button>
+        </div>
+    </div>
+
+    <script>
+        const greetings = [
+            "Hello, World!",
+            "Привет, Мир!",
+            "Hola, Mundo!",
+            "Bonjour, le Monde!",
+            "こんにちは世界！"
+        ];
+
+        let currentIndex = 0;
+        let charIndex = 0;
+        let typingTimeout;
+        const typedTextEl = document.getElementById("typed-text");
+
+        function typeWriter(text) {
+            clearTimeout(typingTimeout);
+            if (charIndex < text.length) {
+                typedTextEl.textContent += text.charAt(charIndex);
+                charIndex++;
+                typingTimeout = setTimeout(() => typeWriter(text), 80);
+            }
+        }
+
+        typeWriter(greetings[0]);
+
+        function playClickSound(freq = 520) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        function changeLanguage() {
+            playClickSound(600);
+            currentIndex = (currentIndex + 1) % greetings.length;
+            typedTextEl.textContent = "";
+            charIndex = 0;
+            typeWriter(greetings[currentIndex]);
+        }
+
+        const themes = [
+            ["#ff007f", "#00d2ff"],
+            ["#00f260", "#0575e6"],
+            ["#f7971e", "#ffd200"],
+            ["#8e2de2", "#4a00e0"]
+        ];
+        let themeIndex = 0;
+
+        function changeTheme() {
+            playClickSound(440);
+            themeIndex = (themeIndex + 1) % themes.length;
+            document.getElementById("orb1").style.background = themes[themeIndex][0];
+            document.getElementById("orb2").style.background = themes[themeIndex][1];
+        }
+
+        document.addEventListener("mousemove", (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            document.getElementById("orb1").style.transform = `translate(${x}px, ${y}px)`;
+            document.getElementById("orb2").style.transform = `translate(${-x}px, ${-y}px)`;
+        });
+    </script>
+</body>
+</html>
